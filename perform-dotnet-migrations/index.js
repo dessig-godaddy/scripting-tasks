@@ -30,7 +30,7 @@ async function main() {
             execSync(`migrate-dotnet-workflows ${dryRun ? '--dry-run' : ''}`, { stdio: 'inherit' });
             if (!dryRun) {
                 execSync(`git add .`, { stdio: 'inherit' });
-                execSync(`git commit -m "Migrate .NET workflows to GHA"`, { stdio: 'inherit' });
+                execSync(`git commit -m "CRM-32090 - Migrate .NET workflows to GHA"`, { stdio: 'inherit' });
                 execSync(`git push --set-upstream origin CRM-32090`, { stdio: 'inherit' });
             }
             console.log(`Migration for ${repo} completed. Please review changes and commit as needed.`);
