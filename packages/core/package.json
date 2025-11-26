@@ -1,0 +1,21 @@
+{
+  "name": "@github-update-tool/core",
+  "version": "1.0.0",
+  "description": "Core functionality for the GitHub update tool.",
+  "bin": {
+    "gmu": "./index.js"
+  },
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "commander": "^12.1.0",
+    "dotenv": "^16.4.5",
+    "fs-extra": "^11.2.0",
+    "octokit": "^4.0.2"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "github-update-tool",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "packages/modules/*"
+  ],
+  "description": "A modular tool for mass updating GitHub repositories.",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

@@ -1,28 +1,79 @@
-#!/usr/bin/env node
-/*
-    CLI: migrate-dotnet-workflows
-    Description: Migrates a .NET repo's workflows & related files from a source workflow repo.
+const fs = require('fs-extra');
+const path = require('path');
+const os = require('os');
+const { execSync } = require('child_process');
 
-    Steps:
-        1. Delete FILES_FOLDERS_TO_REMOVE in current working directory
-        2. Clone SOURCE_WORKFLOW_REPO temporarily to temp folder
-        3. Copy FILES_FOLDERS_TO_COPY from SOURCE_WORKFLOW_REPO into current working directory
-        4. Delete temp folder
+/**
+ * @type {import('../../../core/module').Module}
+ */
+module.exports = {
+    name: 'dotnet-workflow-migration',
+    description: 'Migrates .NET repositories from Jenkinsfile to GitHub Actions.',
 
-    Usage:
-        migrate-dotnet-workflows                 # run with defaults
-        migrate-dotnet-workflows --source <git-url>
-        migrate-dotnet-workflows --dry-run       # show what would change
-        migrate-dotnet-workflows --force         # skip safety checks
-        migrate-dotnet-workflows --help
+    /**
+     * Filter for repositories that have a Jenkinsfile containing 'crmPipelineDotNetComponent'.
+     */
+    async filter(repo, octokit) {
+        try {
+            const { data: content } = await octokit.repos.getContent({
+                owner: repo.owner.login,
+                repo: repo.name,
+                path: 'Jenkinsfile',
+            });
+            const fileContent = Buffer.from(content.content, 'base64').toString();
+            return fileContent.includes('crmPipelineDotNetComponent');
+        } catch (e) {
+            return false; // Jenkinsfile not found
+        }
+    },
 
-    To install globally (from this folder):
-        npm install -g .   OR   npm link
+    /**
+     * Execute the migration by removing old files and copying new ones.
+     */
+    async execute(repoPath) {
+        console.log(`Executing dotnet-workflow-migration on ${repoPath}`);
+        const SOURCE_WORKFLOW_REPO = 'git@github.com:gdcorp-crm/crm-jwt-client-dotnet.git';
+        const FILES_FOLDERS_TO_REMOVE = [
+            '.github/',
+            'docker/',
+            'scripts/',
+            '.gitignore',
+            'Dockerfile',
+            'Jenkinsfile',
+            'nuget.config',
+        ];
+        const FILES_FOLDERS_TO_COPY = [
+            '.github/',
+            '.dockerignore',
+            '.gitignore',
+            '.runsettings',
+        ];
 
-    Notes:
-        - Assumes you have ssh access to the source repo if using an SSH URL.
-        - Run from the root of the target repository (will refuse otherwise unless --force).
-*/
+        try {
+            for (const file of FILES_FOLDERS_TO_REMOVE) {
+                await fs.remove(path.join(repoPath, file));
+            }
+
+            const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'workflow-migration-'));
+            execSync(`git clone ${SOURCE_WORKFLOW_REPO} ${tempDir}`);
+
+            for (const file of FILES_FOLDERS_TO_COPY) {
+                const sourcePath = path.join(tempDir, file);
+                const destPath = path.join(repoPath, file);
+                if (await fs.pathExists(sourcePath)) {
+                    await fs.copy(sourcePath, destPath);
+                }
+            }
+
+            await fs.remove(tempDir);
+            return true;
+        } catch (error) {
+            console.error('Error during dotnet-workflow-migration:', error);
+            return false;
+        }
+    }
+};
+
 const DEFAULT_SOURCE_WORKFLOW_REPO = 'git@github.com:gdcorp-crm/crm-jwt-client-dotnet.git';
 const FILES_FOLDERS_TO_REMOVE = [
     '.github/',
