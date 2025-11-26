@@ -1,5 +1,5 @@
 {
-  "name": "@github-update-tool/dotnet-workflow-migration",
+  "name": "dotnet-workflow-migration",
   "version": "1.0.0",
   "description": "Migrates .NET repositories from Jenkinsfile to GitHub Actions.",
   "main": "index.js",
