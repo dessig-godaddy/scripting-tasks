@@ -1,4 +1,4 @@
-# github-update-tool
+# github-mass-updater
 
 A modular tool for mass updating GitHub repositories.
 
