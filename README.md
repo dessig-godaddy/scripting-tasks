@@ -32,7 +32,7 @@ This tool requires a GitHub Personal Access Token (PAT) to interact with the Git
 GITHUB_TOKEN=<your-token>
 ```
 
-Your PAT must have the `repo` scope to allow the tool to read repository contents and create pull requests.
+Your PAT must have the `repo` scope to allow the tool to read repository contents and create pull requests. Additionally, the token must be authorized for any organizations you intend to run the tool against.
 
 The tool will automatically load this token.
 

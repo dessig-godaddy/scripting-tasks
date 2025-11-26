@@ -76,7 +76,7 @@ program
         let repos = [];
         if (repoName) {
             try {
-                const { data: repo } = await octokit.repos.get({
+                const { data: repo } = await octokit.request('GET /repos/{owner}/{repo}', {
                     owner: org || process.env.GITHUB_ORG,
                     repo: repoName,
                 });
@@ -87,7 +87,7 @@ program
             }
         } else if (org) {
             try {
-                repos = await octokit.paginate(octokit.repos.listForOrg, {
+                repos = await octokit.paginate('GET /orgs/{org}/repos', {
                     org: org,
                     type: 'all',
                 });
@@ -138,7 +138,7 @@ program
                         if (options.prTemplate) {
                             prBody = await fs.readFile(options.prTemplate, 'utf-8');
                         }
-                        await octokit.pulls.create({
+                        await octokit.request('POST /repos/{owner}/{repo}/pulls', {
                             owner: repo.owner.login,
                             repo: repo.name,
                             title: options.commitMessage,
